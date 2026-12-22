@@ -42,9 +42,9 @@ def parse_published_tariffs(html):
     expected = ['heures creuses jour eco','heures pleines jour eco','heures creuses jour sobriete','heures pleines jour sobriete']
     if 'option flex (ttc)' not in parser.headers or parser.headers[-4:] != expected:
         raise ValueError('Colonnes de la grille EDF non reconnues')
-    rows = [row for row in parser.rows if len(row)==6 and row[0]=='6']
+    rows = [row for row in parser.rows if len(row)==7 and row[0]=='6']
     if len(rows)!=1:raise ValueError('Ligne tarifaire EDF non reconnue')
-    numbers = rows[0][2:]
+    numbers = rows[0][3:]
     if not all(re.fullmatch(r'\d+[,.]\d{3,6}', text) for text in numbers):
         raise ValueError('Prix EDF non reconnus')
     rates = {key:float(text.replace(',','.')) for key,text in zip(TARIFF_KEYS,numbers)}
