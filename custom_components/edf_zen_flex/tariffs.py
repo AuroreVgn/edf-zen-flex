@@ -99,8 +99,7 @@ def parse_published_tariffs(html):
     if not all(re.fullmatch(r"\d+[,.]\d{3,6}", text) for text in numbers):
         raise ValueError("Prix EDF non reconnus")
     rates = {
-        key: float(text.replace(",", "."))
-        for key, text in zip(TARIFF_KEYS, numbers)
+        key: float(text.replace(",", ".")) for key, text in zip(TARIFF_KEYS, numbers)
     }
     if not all(0 < price <= 10 for price in rates.values()):
         raise ValueError("Prix EDF hors limites")
