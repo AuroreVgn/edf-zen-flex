@@ -1,10 +1,13 @@
-"""Import explicite de la grille publique EDF, sans écrasement silencieux du contrat."""
+"""Import explicite de la grille publique EDF.
+
+Les tarifs publics ne remplacent jamais silencieusement ceux du contrat.
+"""
 import asyncio
+import re
+import unicodedata
 from datetime import date
 from html import unescape
 from html.parser import HTMLParser
-import re
-import unicodedata
 
 from .model import REFERENCE_SOURCE, TARIFF_KEYS
 
@@ -90,7 +93,10 @@ def parse_published_tariffs(html):
         "heures creuses jour sobriete",
         "heures pleines jour sobriete",
     ]
-    if "option flex (ttc)" not in parser.headers or parser.headers[-4:] != expected:
+    if (
+        "option flex (ttc)" not in parser.headers
+        or parser.headers[-4:] != expected
+    ):
         raise ValueError("Colonnes de la grille EDF non reconnues")
     rows = [row for row in parser.rows if len(row) == 7 and row[0] == "6"]
     if len(rows) != 1:
@@ -104,10 +110,15 @@ def parse_published_tariffs(html):
     if not all(0 < price <= 10 for price in rates.values()):
         raise ValueError("Prix EDF hors limites")
     following = normal(
-        unescape(re.sub("<[^>]+>", " ", html[table.end() : table.end() + 3000]))
+        unescape(
+            re.sub("<[^>]+>", " ", html[slice(table.end(), table.end() + 3000)])
+        )
     )
     dates = re.findall(
-        r"prix applicable a compter du (\d{1,2}) ([a-z]+) (\d{4}) pour toute nouvelle souscription",
+        (
+            r"prix applicable a compter du (\d{1,2}) ([a-z]+) (\d{4}) "
+            r"pour toute nouvelle souscription"
+        ),
         following,
     )
     if len(dates) != 1 or dates[0][1] not in MONTHS:
