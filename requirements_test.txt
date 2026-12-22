@@ -1,6 +1,6 @@
 # Home Assistant test environment
 homeassistant==2026.12.3
-pytest-homeassistant==2026.12.3
+# The current tariff tests are pure unit tests and do not use HA fixtures.
 pytest>=9.2,<10
 pytest-asyncio>=1,<2
 pytest-timeout>=2.3,<3
