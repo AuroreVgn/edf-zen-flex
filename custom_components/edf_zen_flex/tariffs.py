@@ -74,7 +74,7 @@ class TableParser(HTMLParser):
 def parse_published_tariffs(html):
     tables = list(
         re.finditer(
-            r'<table\\b[^>]*class=["\\'][^"\\']*\\bedf-gp-zenweflex__table\\b[^"\\']*["\\'][^>]*>.*?</table>',
+            r'<table\b[^>]*class=["\'][^"\']*\bedf-gp-zenweflex__table\b[^"\']*["\'][^>]*>.*?</table>',
             html,
             re.I | re.S,
         )
@@ -96,7 +96,7 @@ def parse_published_tariffs(html):
     if len(rows) != 1:
         raise ValueError("Ligne tarifaire EDF non reconnue")
     numbers = rows[0][3:]
-    if not all(re.fullmatch(r"\\d+[,.]\\d{3,6}", text) for text in numbers):
+    if not all(re.fullmatch(r"\d+[,.]\d{3,6}", text) for text in numbers):
         raise ValueError("Prix EDF non reconnus")
     rates = {
         key: float(text.replace(",", "."))
@@ -108,7 +108,7 @@ def parse_published_tariffs(html):
         unescape(re.sub("<[^>]+>", " ", html[table.end() : table.end() + 3000]))
     )
     dates = re.findall(
-        r"prix applicable a compter du (\\d{1,2}) ([a-z]+) (\\d{4}) pour toute nouvelle souscription",
+        r"prix applicable a compter du (\d{1,2}) ([a-z]+) (\d{4}) pour toute nouvelle souscription",
         following,
     )
     if len(dates) != 1 or dates[0][1] not in MONTHS:
