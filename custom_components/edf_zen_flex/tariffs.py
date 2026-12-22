@@ -80,7 +80,7 @@ def parse_published_tariffs(html):
             (
                 r'<table\b[^>]*class=["\'][^"\']*'
                 r'\bedf-gp-zenweflex__table\b[^"\']*["\']'
-                r'[^>]*>.*?</table>'
+                r"[^>]*>.*?</table>"
             ),
             html,
             re.I | re.S,
