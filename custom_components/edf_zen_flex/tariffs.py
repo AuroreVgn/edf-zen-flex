@@ -97,10 +97,9 @@ def parse_published_tariffs(html):
         "heures creuses jour sobriete",
         "heures pleines jour sobriete",
     ]
-    if (
-        "option flex (ttc)" not in parser.headers
-        or parser.headers[-4:] != expected
-    ):
+    if "option flex (ttc)" not in parser.headers:
+        raise ValueError("Colonnes de la grille EDF non reconnues")
+    if parser.headers[-4:] != expected:
         raise ValueError("Colonnes de la grille EDF non reconnues")
     rows = [row for row in parser.rows if len(row) == 7 and row[0] == "6"]
     if len(rows) != 1:
@@ -114,11 +113,9 @@ def parse_published_tariffs(html):
     }
     if not all(0 < price <= 10 for price in rates.values()):
         raise ValueError("Prix EDF hors limites")
-    following = normal(
-        unescape(
-            re.sub("<[^>]+>", " ", html[slice(table.end(), table.end() + 3000)])
-        )
-    )
+    following_html = html[slice(table.end(), table.end() + 3000)]
+    following_text = unescape(re.sub("<[^>]+>", " ", following_html))
+    following = normal(following_text)
     dates = re.findall(
         (
             r"prix applicable a compter du (\d{1,2}) ([a-z]+) (\d{4}) "
