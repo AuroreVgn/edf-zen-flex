@@ -1,25 +1,40 @@
 """Regression tests for the public EDF Zen Flex tariff parser."""
 
-from datetime import date
-
 import pytest
 
-from custom_components.edf_zen_flex.model import REFERENCE_SOURCE, TARIFF_KEYS
-from custom_components.edf_zen_flex.tariffs import normal, parse_published_tariffs
+from custom_components.edf_zen_flex.model import (
+    REFERENCE_SOURCE,
+    TARIFF_KEYS,
+)
+from custom_components.edf_zen_flex.tariffs import (
+    normal,
+    parse_published_tariffs,
+)
 
 
-def _html(prices="0,1579 0,2065 0,1296 0,1536", effective="1 janvier 2027"):
+def _html(
+    prices="0,1579 0,2065 0,1296 0,1536",
+    effective="1 janvier 2027",
+):
     values = prices.split()
-    headers = "".join(f"<th>{name}</th>" for name in (
-        "Option Flex (TTC)", "A", "B", "Heures creuses jour éco",
-        "Heures pleines jour éco", "Heures creuses jour sobriété",
+    names = (
+        "Option Flex (TTC)",
+        "A",
+        "B",
+        "Heures creuses jour éco",
+        "Heures pleines jour éco",
+        "Heures creuses jour sobriété",
         "Heures pleines jour sobriété",
-    ))
-    cells = "".join(f"<td>{value}</td>" for value in ("6", "x", "x", *values))
+    )
+    headers = "".join(f"<th>{name}</th>" for name in names)
+    cells = "".join(
+        f"<td>{value}</td>" for value in ("6", "x", "x", *values)
+    )
     return (
         f'<table class="edf-gp-zenweflex__table"><tr>{headers}</tr>'
         f"<tr>{cells}</tr></table>"
-        f"<p>Prix applicable à compter du {effective} pour toute nouvelle souscription</p>"
+        f"<p>Prix applicable à compter du {effective} pour toute nouvelle "
+        "souscription</p>"
     )
 
 
