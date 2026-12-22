@@ -77,7 +77,11 @@ class TableParser(HTMLParser):
 def parse_published_tariffs(html):
     tables = list(
         re.finditer(
-            r'<table\b[^>]*class=["\'][^"\']*\bedf-gp-zenweflex__table\b[^"\']*["\'][^>]*>.*?</table>',
+            (
+                r'<table\b[^>]*class=["\'][^"\']*'
+                r'\bedf-gp-zenweflex__table\b[^"\']*["\']'
+                r'[^>]*>.*?</table>'
+            ),
             html,
             re.I | re.S,
         )
@@ -105,7 +109,8 @@ def parse_published_tariffs(html):
     if not all(re.fullmatch(r"\d+[,.]\d{3,6}", text) for text in numbers):
         raise ValueError("Prix EDF non reconnus")
     rates = {
-        key: float(text.replace(",", ".")) for key, text in zip(TARIFF_KEYS, numbers)
+        key: float(value.replace(",", "."))
+        for key, value in zip(TARIFF_KEYS, numbers)
     }
     if not all(0 < price <= 10 for price in rates.values()):
         raise ValueError("Prix EDF hors limites")
