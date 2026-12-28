@@ -1,6 +1,9 @@
 {
   "domain": "edf_zen_flex",
   "name": "EDF Zen Flex",
+  "categories": [
+    "energy.energy_prices"
+  ],
   "codeowners": [
     "@AuroreVgn"
   ],
