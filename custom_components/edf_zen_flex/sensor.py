@@ -1,9 +1,11 @@
 """États EDF, tarifs et compteurs annuels vérifiables."""
 
 from datetime import date, datetime
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
 from .const import DOMAIN
 from .model import TARIFF_KEYS
 
@@ -60,6 +62,7 @@ SENSORS = [
     ("current_price", "Prix actuel du kWh"),
     ("period", "Période tarifaire"),
     ("sobriete_consumed", "Jours Sobriété consommés"),
+    ("sobriete_year_to_date", "Jours Sobriété depuis le 1er janvier"),
     ("sobriete_remaining", "Jours Sobriété restants"),
     ("eco_consumed", "Jours Éco passés"),
     ("eco_remaining", "Jours Éco restants minimum"),
@@ -114,13 +117,18 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def icon(self):
-        """Icônes explicites, avec distinction heures creuses/heures pleines."""
+        """Icônes explicites pour les périodes HC/HP."""
         if self.key in ("today", "tomorrow"):
             status = self.coordinator.snapshot()[self.key]["status"]
             return DAY_ICONS.get(status, "mdi:calendar-question")
         if self.key == "history_quality":
-            return {"complet": "mdi:check-circle", "incomplet": "mdi:alert-circle-outline", "incoherent": "mdi:alert-octagon"}.get(
-                self.coordinator.snapshot()["history_quality"], "mdi:help-circle-outline"
+            return {
+                "complet": "mdi:check-circle",
+                "incomplet": "mdi:alert-circle-outline",
+                "incoherent": "mdi:alert-octagon",
+            }.get(
+                self.coordinator.snapshot()["history_quality"],
+                "mdi:help-circle-outline",
             )
         if self.key == "current_price":
             data = self.coordinator.snapshot()
@@ -132,16 +140,21 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
             status = data["today"]["status"]
             tariff_day = "eco" if status == "bonus" else status
             period = data["tariffs"]["period"]
-            return TARIFF_ICONS.get(f"{tariff_day}_{period}", "mdi:help-circle-outline")
+            return TARIFF_ICONS.get(
+                f"{tariff_day}_{period}",
+                "mdi:help-circle-outline",
+            )
         if self.key == "period":
             return PERIOD_ICONS.get(
-                self.coordinator.snapshot()["tariffs"]["period"], "mdi:clock-outline"
+                self.coordinator.snapshot()["tariffs"]["period"],
+                "mdi:clock-outline",
             )
         return self._attr_icon
 
     @property
     def available(self):
-        # Les paramètres tarifaires et compteurs locaux restent consultables pendant une panne.
+        # Les paramètres tarifaires et compteurs locaux restent consultables
+        # pendant une panne.
         if self.key in ("today", "tomorrow", "current_price"):
             return self.coordinator.last_update_success
         return True
@@ -149,6 +162,8 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self):
         data = self.coordinator.snapshot()
+        if self.key == "sobriete_year_to_date":
+            return data["sobriete_confirmed_minimum"]
         if self.key in ("today", "tomorrow"):
             return data[self.key]["status"]
         if self.key in data["counts"]:
@@ -167,7 +182,9 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
             value = data.get("tariff_last_checked")
             return datetime.fromisoformat(value) if value else None
         if self.key == "last_success":
-            return datetime.fromisoformat(data[self.key]) if data[self.key] else None
+            if data[self.key]:
+                return datetime.fromisoformat(data[self.key])
+            return None
         return data[self.key]
 
     @property
@@ -175,10 +192,11 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
         data = self.coordinator.snapshot()
         attrs = {"year": data["year"], "known_days": data["known_days"]}
         if self.key in ("today", "tomorrow"):
+            date_key = "date" if self.key == "today" else "tomorrow_date"
             attrs.update(
                 {
                     "raw_code": data[self.key]["raw"],
-                    "date": data["date" if self.key == "today" else "tomorrow_date"],
+                    "date": data[date_key],
                 }
             )
         if self.key == "today":
@@ -232,6 +250,7 @@ class ZenSensor(CoordinatorEntity, SensorEntity):
             "eco_remaining",
             "bonus_consumed",
             "sobriete_consumed",
+            "sobriete_year_to_date",
             "sobriete_remaining",
             "history_quality",
             "missing_days",

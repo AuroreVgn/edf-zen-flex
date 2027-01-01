@@ -3,7 +3,12 @@ import asyncio
 
 from .const import URL
 
-CODES = {"RAS": "eco", "ZENF_PM": "sobriete", "ZENF_BONIF": "bonus"}
+CODES = {
+    "RAS": "eco",
+    "ZENF_PM": "sobriete",
+    "ZENF_BONIF": "bonus",
+    "ZENF_BONUS": "bonus",
+}
 
 
 def parse_payload(payload):
@@ -24,7 +29,7 @@ async def fetch(session, day):
         async with session.get(
             URL,
             params={
-                "dateRelevant": f"{day.year}-{day.month}-{day.day}",
+                "dateRelevant": day.isoformat(),
                 "urlPlaasmaCommerce": "https://api-commerce.edf.fr",
             },
         ) as response:
