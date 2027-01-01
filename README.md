@@ -48,6 +48,8 @@ Si cette intégration vous est utile et que vous souhaitez soutenir son dévelop
 - Distinction des jours **Éco**, **Sobriété** et **Bonus**.
 - Historique local des journées récupérées, conservé après redémarrage.
 - Décompte annuel des journées connues, Éco, Sobriété et Bonus, avec indication de fiabilité et des jours manquants.
+- Capteur dédié au cumul minimal des jours Sobriété confirmés depuis le 1er janvier, distinct du décompte annuel complet lorsque l'historique est incomplet.
+- Exemple facultatif de tableau de bord YAML utilisant uniquement les cartes natives de Home Assistant, sans helper à créer manuellement.
 - Saisie facultative d'un compteur initial pour les jours précédant l'installation.
 - Quatre tarifs personnalisables : Éco HC/HP et Sobriété HC/HP.
 - Calcul local de la période HP/HC et du prix du kWh en cours.
@@ -134,7 +136,8 @@ Le compteur initial est propre à l'année civile et n'est pas reporté sur l'an
 | Jours Éco observés | Jours Éco présents dans l'historique |
 | Jours Sobriété observés | Jours Sobriété présents dans l'historique |
 | Jours Bonus observés | Jours Bonus présents dans l'historique |
-| Jours Sobriété consommés | Décompte annuel tenant compte du compteur initial |
+| Jours Sobriété depuis le 1er janvier | Cumul minimal des jours Sobriété confirmés depuis le début de l'année, incluant le compteur initial lorsqu'il est activé |
+| Jours Sobriété consommés | Décompte annuel tenant compte du compteur initial, disponible lorsque l'historique permet un calcul fiable |
 | Jours Sobriété restants | Solde par rapport au quota annuel de 20 jours, sous réserve de fiabilité |
 | Jours Éco passés | Décompte calculé des journées passées |
 | Jours Éco restants minimum | Estimation minimale selon les règles de calcul actuelles |
@@ -143,7 +146,7 @@ Le compteur initial est propre à l'année civile et n'est pas reporté sur l'an
 
 Les journées **Éco**, **Sobriété** et **Bonus** sont trois catégories distinctes. Sur une année intégralement connue, leur somme correspond à **365 jours**, ou **366 lors d'une année bissextile**.
 
-Un historique incomplet ne doit pas être interprété comme un décompte annuel définitif. Les jours Bonus futurs ne sont pas prédits.
+Un historique incomplet ne doit pas être interprété comme un décompte annuel définitif. Le capteur **Jours Sobriété depuis le 1er janvier** fournit alors un minimum fondé sur les journées confirmées et, le cas échéant, le compteur initial ; il ne compte pas les prévisions. Les jours Bonus futurs ne sont pas prédits.
 
 ### Tarifs et période courante
 
@@ -273,6 +276,16 @@ La **EDF Zen Flex Card** est désormais incluse dans le dépôt principal. Aucun
 Ne pas charger les deux scripts en parallèle : ils déclarent le même type de carte.
 
 La carte conserve les modes **complet** et **compact**, le calendrier mensuel, l'affichage des tarifs et l'éditeur graphique. Les captures sont présentées ci-dessus ; le [dépôt historique](https://github.com/AuroreVgn/edf-zen-flex_card) conserve les anciennes versions.
+
+### Exemple de tableau de bord natif (facultatif)
+
+Le dépôt fournit également un exemple de tableau de bord YAML reposant exclusivement sur les cartes natives de Home Assistant. Il est indépendant de la carte Lovelace intégrée et peut être utilisé sans installer de plugin supplémentaire.
+
+- [Consulter les instructions d'installation](examples/README.md)
+- [Tableau de bord YAML](examples/edf-zen-flex-dashboard.yaml)
+- [Déclaration du tableau de bord](examples/edf-zen-flex-lovelace.yaml)
+
+L'exemple utilise notamment le capteur **Jours Sobriété depuis le 1er janvier**. Toutes les entités nécessaires sont créées par l'intégration : aucun helper ni compteur manuel supplémentaire n'est requis.
 
 <a name="toc-section-8"></a>
 
