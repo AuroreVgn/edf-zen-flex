@@ -1,0 +1,9 @@
+lovelace:
+  dashboards:
+    edf-zen-flex:
+      mode: yaml
+      title: EDF Zen Flex
+      icon: mdi:flash
+      show_in_sidebar: true
+      require_admin: false
+      filename: dashboards/edf-zen-flex.yaml

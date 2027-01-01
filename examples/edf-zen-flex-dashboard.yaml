@@ -1,0 +1,73 @@
+title: EDF Zen Flex
+views:
+  - title: Zen Flex
+    icon: mdi:flash
+    cards:
+      - type: glance
+        title: EDF Zen Flex
+        columns: 3
+        entities:
+          - entity: sensor.edf_zen_flex_aujourdhui
+            name: Aujourd’hui
+          - entity: sensor.edf_zen_flex_demain
+            name: Demain
+          - entity: sensor.edf_zen_flex_prix_actuel_du_kwh
+            name: Prix actuel
+          - entity: sensor.edf_zen_flex_periode_tarifaire
+            name: Période
+          - entity: sensor.edf_zen_flex_jours_sobriete_depuis_le_1er_janvier
+            name: Sobriété année en cours
+          - entity: sensor.edf_zen_flex_jours_sobriete_restants
+            name: Sobriété restantes
+
+      - type: entities
+        title: Prix du contrat
+        entities:
+          - entity: sensor.edf_zen_flex_prix_actuel_du_kwh
+            name: Prix actuel
+          - entity: sensor.edf_zen_flex_periode_tarifaire
+            name: Période en cours
+          - entity: sensor.edf_zen_flex_tarif_eco_heures_creuses
+            name: Éco — heures creuses
+          - entity: sensor.edf_zen_flex_tarif_eco_heures_pleines
+            name: Éco — heures pleines
+          - entity: sensor.edf_zen_flex_tarif_sobriete_heures_creuses
+            name: Sobriété — heures creuses
+          - entity: sensor.edf_zen_flex_tarif_sobriete_heures_pleines
+            name: Sobriété — heures pleines
+
+      - type: entities
+        title: Jours et historique
+        entities:
+          - entity: sensor.edf_zen_flex_jours_sobriete_depuis_le_1er_janvier
+            name: Jours Sobriété depuis le 1er janvier
+          - entity: sensor.edf_zen_flex_jours_sobriete_restants
+            name: Jours Sobriété restants
+          - entity: sensor.edf_zen_flex_jours_eco_restants_minimum
+            name: Jours Éco restants (minimum)
+          - entity: sensor.edf_zen_flex_jours_connus
+            name: Jours connus
+          - entity: sensor.edf_zen_flex_jours_a_completer
+            name: Jours à compléter
+          - entity: sensor.edf_zen_flex_fiabilite_du_decompte
+            name: Fiabilité du décompte
+
+      - type: markdown
+        title: États EDF bruts
+        content: |
+          - Aujourd’hui : **{{ states('sensor.edf_zen_flex_aujourdhui') }}** ({{ state_attr('sensor.edf_zen_flex_aujourdhui', 'raw_code') }})
+          - Demain : **{{ states('sensor.edf_zen_flex_demain') }}** ({{ state_attr('sensor.edf_zen_flex_demain', 'raw_code') }})
+
+      - type: entities
+        title: Diagnostic et actualisation
+        entities:
+          - entity: sensor.edf_zen_flex_derniere_actualisation
+            name: Dernière actualisation EDF
+          - entity: sensor.edf_zen_flex_date_de_la_derniere_grille_edf_publiee
+            name: Dernière grille EDF publiée
+          - entity: sensor.edf_zen_flex_derniere_verification_des_tarifs_edf
+            name: Dernière vérification des tarifs
+          - entity: sensor.edf_zen_flex_date_dapplication_des_tarifs_du_contrat
+            name: Date d’application du contrat
+          - entity: button.edf_zen_flex_actualiser
+            name: Actualiser maintenant

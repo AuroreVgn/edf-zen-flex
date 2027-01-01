@@ -101,10 +101,10 @@ def parse_published_tariffs(html):
         raise ValueError("Colonnes de la grille EDF non reconnues")
     if parser.headers[-4:] != expected:
         raise ValueError("Colonnes de la grille EDF non reconnues")
-    rows = [row for row in parser.rows if len(row) == 7 and row[0] == "6"]
+    rows = [row for row in parser.rows if len(row) >= 5 and row[0] == "6"]
     if len(rows) != 1:
         raise ValueError("Ligne tarifaire EDF non reconnue")
-    numbers = rows[0][3:]
+    numbers = rows[0][-4:]
     if not all(re.fullmatch(r"\d+[,.]\d{3,6}", text) for text in numbers):
         raise ValueError("Prix EDF non reconnus")
     rates = {}
