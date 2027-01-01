@@ -3,7 +3,6 @@ import asyncio
 
 from .const import URL
 
-
 CODES = {"RAS": "eco", "ZENF_PM": "sobriete", "ZENF_BONIF": "bonus"}
 
 
