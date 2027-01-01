@@ -17,6 +17,12 @@ def parse_payload(payload):
 
 async def fetch(session, day):
     async with asyncio.timeout(20):
-        async with session.get(URL, params={"dateRelevant": f"{day.year}-{day.month}-{day.day}"}) as response:
+        async with session.get(
+            URL,
+            params={
+                "dateRelevant": f"{day.year}-{day.month}-{day.day}",
+                "urlPlaasmaCommerce": "https://api-commerce.edf.fr",
+            },
+        ) as response:
             response.raise_for_status()
             return parse_payload(await response.json(content_type=None))
